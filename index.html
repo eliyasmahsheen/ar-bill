@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12355b"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AR Bill">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>AR-RAHAMAN Bill</title>
+<style>
+:root{--p:#12355b;--a:#f0a202;--b:#d5dce5;--m:#6b7785}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,Arial,sans-serif;background:#f2f5f9;color:#1d2733;padding-bottom:70px}
+header{background:var(--p);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center}header b{font-size:17px}
+header img{max-height:40px;background:#fff;border-radius:6px;padding:2px}
+main{max-width:620px;margin:auto;padding:10px}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:10px}
+label{display:block;font-size:12px;color:var(--m);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--b);border-radius:8px;font:inherit;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;border:0;border-radius:8px;padding:11px 14px;background:#e7edf4;color:var(--p)}
+button.big{background:var(--a);color:#222;font-weight:700;width:100%;margin:6px 0}button.d{background:#c0392b;color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.seg button{padding:13px}.seg .on{background:var(--p);color:#fff}
+.sum{background:#fff8e6;border:1px dashed var(--a);border-radius:8px;padding:8px;margin-top:10px;text-align:right}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--p);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;color:#cfd9e6;border-radius:0;padding:15px 0}nav .on{color:#fff;border-top:3px solid var(--a)}
+.s{display:none}.s.on{display:block}
+#pv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);overflow:auto;z-index:9;padding:8px}
+#sh{background:#fff;max-width:620px;margin:8px auto;padding:14px;color:#000;font-size:13px}
+#sh table{width:100%;border-collapse:collapse;margin:6px 0}#sh td,#sh th{border:1px solid #888;padding:4px 6px;text-align:left}#sh .r{text-align:right}
+#sh .hd{text-align:center;border-bottom:2px solid #000;padding-bottom:6px}
+@media print{body>*:not(#pv){display:none!important}#pv{display:block!important;position:static;background:#fff;padding:0}.bar{display:none}#sh{margin:0;max-width:none}}
+</style></head><body>
+<header><img id="hl" alt="" style="display:none"><b id="hn"></b></header>
+<main>
+<section class="s on" id="s_new">
+<div class="seg"><button id="bB" class="on" onclick="setDoc('Bill')">Bill</button><button id="bQ" onclick="setDoc('Quotation')">Quotation</button></div>
+<div class="card"><div class="two"><div><label>No.</label><input id="no" readonly></div><div><label>Date</label><input id="date" type="date"></div></div>
+<div class="q"><label>Valid until</label><input id="valid" type="date"></div>
+<label>Client / Consignor name</label><input id="cn"><label>Client phone</label><input id="cp" type="tel">
+<div class="two"><div><label>Pickup (From)</label><input id="from"></div><div><label>Drop (To)</label><input id="to"></div></div></div>
+<div class="card"><label>Vehicle</label><select id="veh"></select>
+<div class="two"><div><label>Distance (km)</label><input id="km" class="n"></div><div><label>Weight / load</label><input id="wt" placeholder="e.g. 2 Tons"></div></div>
+<label>Freight charges ₹ (auto from vehicle &amp; km, editable)</label><input id="fr" class="n">
+<div class="two"><div><label>Loading / Unloading ₹</label><input id="ld" class="n"></div><div><label>Note</label><input id="ldn" placeholder="Included / As per actuals"></div></div>
+<div class="two"><div><label>Tolls / Extra ₹</label><input id="tl" class="n"></div><div><label>Note</label><input id="tln" placeholder="Included / Extra"></div></div>
+<div class="two"><div><label>GST</label><select id="gst"><option value="0">None</option><option>5</option><option>12</option><option>18</option></select></div><div class="b"><label>Advance ₹</label><input id="adv" class="n"></div></div>
+<div class="sum" id="sum"></div></div>
+<div class="card"><label>Transit time</label><input id="tr" placeholder="e.g. 2–3 days"><label>Payment</label><input id="pay"><label>Note</label><textarea id="nt" rows="2"></textarea></div>
+<button class="big" onclick="save()">Save &amp; Preview</button><button style="width:100%" onclick="clr()">Clear form</button>
+</section>
+<section class="s" id="s_list"><input id="q" placeholder="Search name, number, place" oninput="list()"><div id="ls" style="margin-top:8px"></div></section>
+<section class="s" id="s_set"><div class="card"><b>Business details</b><div id="cf"></div>
+<label>Logo (optional)</label><input type="file" accept="image/*" onchange="logo(this)">
+<label>Vehicle rates – one per line: Name | Base fare | Min km | ₹ per km</label><textarea id="rates" rows="9"></textarea>
+<button class="big" onclick="setSave()">Save settings</button></div>
+<div class="card"><b>Backup</b><p style="font-size:13px;color:var(--m)">Data stays in this browser only. Download a backup regularly.</p>
+<div class="row"><button onclick="backup()">Download backup</button><label style="margin:0"><span style="display:inline-block;padding:11px 14px;border-radius:8px;background:#e7edf4;color:#12355b">Restore</span><input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div></div>
+<div class="card" style="font-size:13px"><b>Add to home screen</b><br>Android: open in Chrome → ⋮ menu → “Add to Home screen”.<br>iPhone: open in Safari → Share → “Add to Home Screen”.</div></section>
+</main>
+<nav><button class="on" onclick="tab('new')">New</button><button onclick="tab('list')">Saved</button><button onclick="tab('set')">Settings</button></nav>
+<div id="pv"><div class="bar row" style="max-width:620px;margin:0 auto"><button class="big" style="width:auto;flex:1" onclick="window.print()">Print / PDF</button><button id="wa" style="flex:1">WhatsApp</button><button style="flex:1" onclick="$('pv').style.display='none'">Close</button></div><div id="sh"></div></div>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r2=n=>Math.round(n*100)/100,fm=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),dm=s=>s?s.split('-').reverse().join('/'):'';
+const KEY='ar_simple_v1',F=['no','date','valid','cn','cp','from','to','veh','km','wt','fr','ld','ldn','tl','tln','gst','adv','tr','pay','nt'];
+const RT=['Tata Ace (0.75 T)|900|10|14','Bolero Pickup (1.5 T)|1400|10|17','Tata 407 / 14 ft (2.5 T)|2200|10|22','Eicher 17 ft (4 T)|3500|10|28','Eicher 19 ft (7 T)|4500|10|34','Lorry 22 ft (9 T)|6000|10|40','10 Wheeler (16 T)|9000|10|52','12 Wheeler (21 T)|11000|10|60','Container 20 ft|12000|10|65','Container 32 ft|16000|10|80'].join('\n');
+const CF=[['name','Transporter name'],['addr','Address & phone'],['gstin','GSTIN (if applicable)'],['sign','Authorized signatory']];
+let db,doc='Bill',edit=null;
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!db||!db.docs)db={co:{name:'AR-RAHAMAN TRANSPORT (Packers & Movers)',addr:'Flat No. S-2, 3rd Floor, 50/51, Nachathra Home, Soor Ammal Street, Egmore, Chennai 600 008. Ph: +91 7904663356 / +91 9342315527',gstin:'',sign:'B. Faheem (Proprietor)'},rates:RT,docs:[],seq:{B:0,Q:0},terms:{pay:'50% advance, 50% on delivery',nt:'Detention/waiting charges apply after 24 hours. Valid for 7 days.'}}}
+function st(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Could not save (storage blocked or full). Please download a backup.')}}
+const vs=()=>db.rates.split('\n').map(l=>l.split('|')).filter(a=>a[0].trim()).map(a=>({n:a[0].trim(),b:+a[1]||0,m:+a[2]||0,k:+a[3]||0}));
+const M=d=>{const s=(+d.fr||0)+(+d.ld||0)+(+d.tl||0),tx=r2(s*(+d.gst||0)/100);return{s,tx,t:r2(s+tx)}};
+function fillVeh(){const k=$('veh').value;$('veh').innerHTML='<option value="">-- Select vehicle --</option>'+vs().map(v=>`<option>${esc(v.n)}</option>`).join('')+'<option>Other</option>';$('veh').value=k}
+function head(){$('hn').textContent=db.co.name;const h=$('hl');if(db.co.logo){h.src=db.co.logo;h.style.display=''}else h.style.display='none'}
+function tab(t){['new','list','set'].forEach(x=>$('s_'+x).classList.toggle('on',x==t));[...document.querySelectorAll('nav button')].forEach((b,i)=>b.classList.toggle('on',['new','list','set'][i]==t));if(t=='list')list();if(t=='set')sRender();window.scrollTo(0,0)}
+function setDoc(d){doc=d;$('bB').classList.toggle('on',d=='Bill');$('bQ').classList.toggle('on',d=='Quotation');document.querySelectorAll('.q').forEach(e=>e.style.display=d=='Quotation'?'':'none');document.querySelectorAll('.b').forEach(e=>e.style.display=d=='Bill'?'':'none');setNo();tot()}
+function setNo(){if(edit)return;$('no').value=(doc=='Quotation'?'Q-':'B-')+String(db.seq[doc[0]]+1).padStart(3,'0')}
+function auto(){const v=vs().find(x=>x.n==$('veh').value);if(v){const km=+$('km').value||0;$('fr').value=v.b+(km>v.m?(km-v.m)*v.k:0)}tot()}
+function tot(){const d={};F.forEach(k=>d[k]=$(k).value);const m=M(d);$('sum').innerHTML=`Subtotal ₹${fm(m.s)} &nbsp;|&nbsp; GST ₹${fm(m.tx)}<br><b style="font-size:18px">Total ₹${fm(m.t)}</b>`+(doc=='Bill'&&+d.adv?`<br>Balance ₹${fm(m.t-d.adv)}`:'')}
+function clr(){edit=null;F.forEach(k=>$(k).value='');$('gst').value='0';$('date').value=today();$('pay').value=db.terms.pay;$('nt').value=db.terms.nt;setDoc('Bill')}
+function save(){const d={doc};F.forEach(k=>d[k]=$(k).value);if(!d.cn.trim()){alert('Please enter the client name');return}if(!M(d).t){alert('Please enter the charges');return}
+if(edit){d.id=edit;db.docs[db.docs.findIndex(x=>x.id==edit)]=d}else{d.id=Date.now();db.seq[doc[0]]++;db.docs.push(d)}
+db.terms={pay:d.pay,nt:d.nt};st();view(d.id);clr()}
+function view(id){const d=db.docs.find(x=>x.id==id),c=db.co,m=M(d),q=d.doc=='Quotation',v=vs().find(x=>x.n==d.veh),g=+d.gst;
+const row=(a,b,r,x)=>`<tr><td>${a}</td><td>${esc(b)}</td><td class="r">${r}</td><td class="r">${x?fm(x):'–'}</td></tr>`;
+$('sh').innerHTML=`<div class="hd">${c.logo?`<img src="${c.logo}" style="max-height:60px"><br>`:''}<b style="font-size:19px">${esc(c.name)}</b><br>${esc(c.addr)}${c.gstin?`<br><b>GSTIN: ${esc(c.gstin)}</b>`:''}</div>
+<h3 style="text-align:center;margin:8px 0">${q?'QUOTATION':'TRANSPORT BILL'}</h3>
+<p><b>${q?'Quotation':'Bill'} No.:</b> ${esc(d.no)} &nbsp;|&nbsp; <b>Date:</b> ${dm(d.date)}${q&&d.valid?` &nbsp;|&nbsp; <b>Valid Until:</b> ${dm(d.valid)}`:''}</p>
+<p><b>To (Client / Consignor):</b> ${esc(d.cn)}${d.cp?' – '+esc(d.cp):''}<br><b>Pickup &amp; Drop Route:</b> ${esc(d.from)} to ${esc(d.to)}${+d.km?` (${esc(d.km)} km)`:''}</p>
+<table><tr><th>Item / Service</th><th>Vehicle / Weight</th><th class="r">Rate (₹)</th><th class="r">Amount (₹)</th></tr>
+${row('Freight charges',[d.veh,d.wt].filter(Boolean).join(' / '),v?'₹'+v.k+'/km':'Lump sum',+d.fr)}${row('Loading / Unloading',d.ldn,'',+d.ld)}${row('Tolls / Extra charges',d.tln,'',+d.tl)}
+<tr><td colspan="3"><b>Subtotal</b></td><td class="r">${fm(m.s)}</td></tr>${g?`<tr><td colspan="2">GST</td><td class="r">${g}%</td><td class="r">${fm(m.tx)}</td></tr>`:''}
+<tr><td colspan="3"><b>${q?'Total Estimated Cost':'Total'}</b></td><td class="r"><b>${fm(m.t)}</b></td></tr>
+${!q&&+d.adv?`<tr><td colspan="3">Advance received</td><td class="r">${fm(d.adv)}</td></tr><tr><td colspan="3"><b>Balance due</b></td><td class="r"><b>${fm(m.t-d.adv)}</b></td></tr>`:''}</table>
+<p><b>Terms:</b></p><ul style="margin:0;padding-left:18px">${d.tr?`<li>Transit Time: ${esc(d.tr)}</li>`:''}${d.pay?`<li>Payment: ${esc(d.pay)}</li>`:''}${d.nt?`<li>Note: ${esc(d.nt)}</li>`:''}</ul>
+<p style="margin-top:34px"><b>Authorized Signatory:</b> ______________________<br>${esc(c.sign)}</p>`;
+$('pv').style.display='block';$('pv').scrollTop=0;
+$('wa').onclick=()=>window.open('https://wa.me/'+(d.cp&&d.cp.replace(/\D/g,'').length>=10?'91'+d.cp.replace(/\D/g,'').slice(-10):'')+'?text='+encodeURIComponent(`*${c.name}*\n${q?'Quotation':'Bill'} ${d.no} (${dm(d.date)})\nTo: ${d.cn}\nRoute: ${d.from} to ${d.to}\n${d.veh||''} ${d.wt||''}\n*Total: ₹${fm(m.t)}*${!q&&+d.adv?`\nBalance: ₹${fm(m.t-d.adv)}`:''}${q&&d.valid?`\nValid until ${dm(d.valid)}`:''}\n${c.addr}`),'_blank')}
+function list(){const s=$('q').value.toLowerCase(),a=db.docs.filter(d=>!s||(d.no+d.cn+d.from+d.to).toLowerCase().includes(s)).sort((x,y)=>y.id-x.id);
+$('ls').innerHTML=a.map(d=>`<div class="card"><b>${esc(d.no)}</b> · ${d.doc} · ${dm(d.date)}<br>${esc(d.cn)} – ${esc(d.from)} → ${esc(d.to)}<br><b>₹${fm(M(d).t)}</b><div class="row"><button onclick="view(${d.id})">View</button><button onclick="ed(${d.id})">Edit</button><button class="d" onclick="del(${d.id})">Delete</button></div></div>`).join('')||'<p>No saved bills or quotations yet.</p>'}
+function ed(id){const d=db.docs.find(x=>x.id==id);edit=id;setDoc(d.doc);F.forEach(k=>$(k).value=d[k]??'');tot();tab('new')}
+function del(id){if(confirm('Delete permanently?')){db.docs=db.docs.filter(x=>x.id!=id);st();list()}}
+function sRender(){$('cf').innerHTML=CF.map(([k,l])=>`<label>${l}</label><input id="c_${k}" value="${esc(db.co[k])}">`).join('');$('rates').value=db.rates}
+function setSave(){CF.forEach(([k])=>db.co[k]=$('c_'+k).value);db.rates=$('rates').value;st();head();fillVeh();alert('Saved')}
+function logo(inp){const f=inp.files[0];if(!f)return;inp.value='';const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,300/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);db.co.logo=c.toDataURL('image/png');st();head();alert('Logo saved')};i.onerror=()=>alert('Could not read this image (use PNG or JPG)');i.src=r.result};r.readAsDataURL(f)}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='AR-simple-backup-'+today()+'.json';a.click()}
+function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.docs||!o.co)throw 0;if(!confirm('Replace all current data with this backup?'))return;db=o;st();init()}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
+function init(){document.querySelectorAll('.n').forEach(e=>{e.type='number';e.step='any';e.inputMode='decimal'});head();fillVeh();clr();tab('new')}
+document.addEventListener('input',e=>{const i=e.target.id;if(i=='veh'||i=='km')auto();else if(F.includes(i))tot()});
+load();init();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
